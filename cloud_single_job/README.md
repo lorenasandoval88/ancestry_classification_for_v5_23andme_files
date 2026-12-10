@@ -1,14 +1,14 @@
 # 23andMe v5 ancestry classifier on Cloud Run
 
-One execution stages the bucket inputs, runs steps 1–7 in order, trains and evaluates the classifier, and applies it to the matched build-37 v5 files. Cloud Build assembles the image. All data processing runs inside one Cloud Run job with one task. All project code is in this ZIP. The Docker build installs third-party dependencies.
+One execution stages the bucket inputs, runs steps 1–7 in order, trains and evaluates the classifier, and applies it to the matched build-37 v5 files. Cloud Build assembles the image. All data processing runs inside one Cloud Run job with one task. All project code is in this folder. The Docker build installs third-party dependencies.
 
 ## Start from Google Cloud Shell
 
-Upload ancestry_v5_cloud_run.zip to Cloud Shell. From the directory with the ZIP, extract the project. In config.json, replace every occurrence of `your-ref-bucket` with the reference bucket name and `your-data-bucket` with the participant and output bucket name. Keep the rest of each object path. Then supply your project ID, runtime service account email, and Artifact Registry Docker repository in Cloud Shell.
+Clone the repository in Cloud Shell and change into `cloud_single_job/`. In config.json, replace every occurrence of `your-ref-bucket` with the reference bucket name and `your-data-bucket` with the participant and output bucket name. Keep the rest of each object path. Then supply your project ID, runtime service account email, and Artifact Registry Docker repository in Cloud Shell.
 
 ~~~bash
-unzip ancestry_v5_cloud_run.zip
-cd ancestry_v5_job
+git clone https://github.com/lorenasandoval88/ancestry_classification_for_v5_23andme_files.git
+cd ancestry_classification_for_v5_23andme_files/cloud_single_job
 nano config.json
 export PROJECT_ID='project-name'
 export RUNTIME_SA='service-account'
@@ -18,7 +18,7 @@ bash deploy.sh
 
 The script builds the image, deploys the job, and starts a billable execution. It returns after the execution starts. The script uses the project and service account you specify. It uses the Docker repository supplied in REPO and defaults to region `us-east4`. You can override REGION or JOB_NAME. The new job name is `my23-v5-ancestry-single-job`. The default output prefix is `gs://your-data-bucket/ancestry/my23_v5_ancestry_model_single_job`. A job execution uses 8 vCPU, 32 GiB, a 24-hour timeout, and zero automatic retries. The region must have capacity/quota for this size. Only files listed in source_files.txt enter the build.
 
-The archive assumes the existing project has the Cloud Build, Artifact Registry and Cloud Run APIs enabled, a regional Docker repository, and the runtime account described above. The deployer needs permission to submit builds, deploy/execute the job and act as that runtime account. The build identity must be able to read build inputs and push the image. The runtime identity needs object read access on both input buckets and object read/create access under the output prefix. For a different output bucket, grant it the corresponding access there. Use an access-controlled output location because the job writes raw-file copies, a participant catalog, and individual predictions. The script leaves IAM setup to the project administrator.
+The package assumes the existing project has the Cloud Build, Artifact Registry and Cloud Run APIs enabled, a regional Docker repository, and the runtime account described above. The deployer needs permission to submit builds, deploy/execute the job and act as that runtime account. The build identity must be able to read build inputs and push the image. The runtime identity needs object read access on both input buckets and object read/create access under the output prefix. For a different output bucket, grant it the corresponding access there. Use an access-controlled output location because the job writes raw-file copies, a participant catalog, and individual predictions. The script leaves IAM setup to the project administrator.
 
 ## Inputs and outputs
 
@@ -36,7 +36,7 @@ config.json contains the full GCS URIs and expected counts from the original run
 
 The archived batch has 885 participant records, 1,018 file records and 74 eligible files. If the index files have changed, review the matching batch and edit the three expected counts together where appropriate. The raw genotype prefix in the chip and participant indexes must be geneticFiles/. The original 2,003/501 reference split stays fixed. A fresh run fails on a missing input, mismatched membership, or changed manifest; it does not fall back to an earlier model.
 
-Look under each numbered folder for source/RUN_ID, input/RUN_ID and results/RUN_ID. The ZIP uses source/ without a historical run ID; the job adds the new execution ID in Cloud Storage. The manuscript appendix gives the file-by-file inventory.
+Look under each numbered folder for source/RUN_ID, input/RUN_ID and results/RUN_ID. This folder uses source/ without a historical run ID; the job adds the new execution ID in Cloud Storage. The manuscript appendix gives the file-by-file inventory.
 
 | Stage | Principal files produced under results/RUN_ID |
 |---|---|
@@ -75,7 +75,7 @@ gcloud run jobs execute "$JOB" --project="$PROJECT" --region="$REGION" \
   --update-env-vars="RUN_ID=$RUN_ID" --async
 ~~~
 
-For a fresh rebuild using the deployed image and its configuration, execute the job without the RUN_ID override. For an offline preview in the unzipped directory, use `python3 pipeline.py --dry-run`. Docker build checks include manifest integrity, stage dispatch, synthetic Python/ONNX parity, PLINK/bcftools processing, and the browser parser. A live run in your project is needed to verify current bucket access and full-scale results.
+For a fresh rebuild using the deployed image and its configuration, execute the job without the RUN_ID override. For an offline preview in this directory, use `python3 pipeline.py --dry-run`. Docker build checks include manifest integrity, stage dispatch, synthetic Python/ONNX parity, PLINK/bcftools processing, and the browser parser. A live run in your project is needed to verify current bucket access and full-scale results.
 
 ## Source
 

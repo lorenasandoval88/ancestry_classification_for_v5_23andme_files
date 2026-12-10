@@ -19,7 +19,8 @@ The same model can be used two ways:
 
 Four kinds of content, each with one home: the **site** (`index.html`, `src/`, `model/`, `vendor/`,
 `data/`), the **build scripts** that derive the generated files (`scripts/`), the **cloud pipeline**
-mirrored verbatim from its bucket (`cloud/`), and **docs**. `<run>` = `my23-20261028-154934`, the
+mirrored verbatim from its bucket (`cloud/`) plus its redeployable single-job packaging
+(`cloud_single_job/`), and **docs**. `<run>` = `my23-20261028-154934`, the
 run named in `model/metadata.json`.
 
 ```
@@ -63,7 +64,11 @@ ancestry_classification_for_v5_23andme_files/
 │   │                                   results: summary · merge_audit · predictions.json · individuals/ · consolidated_participants.json
 │   └── runs/<run>/                     model_ready.json · pca_reference/ (train2003_pcs · test501_pcs · pca_summary)
 │
+├── cloud_single_job/                   the same pipeline repackaged as ONE Cloud Run job/task — placeholder project &
+│                                       buckets, not yet executed                       → cloud_single_job/README.md
+│
 ├── docs/                               23andMe_v5_single_model_pipeline_steps_1_to_7.docx — workflow plan
+│                                       ancestry_v5_manuscript.docx — manuscript of run <run> + single-job packaging
 └── package.json · LICENSE · .gitignore · .gitattributes
 ```
 
@@ -80,7 +85,7 @@ excluded from git for size or because it duplicates `model/`/`vendor/` — the f
 | see a step's exact inputs, outputs and code | `cloud/<step>/{input,results,source}/<run>/` |
 | regenerate the catalog / cohort / PCA reference | `scripts/` → `npm run build:data` |
 | put uploads on the PCA plot for a fresh Step 6 export | `npm run model:expose-pcs` (adds the `pcs` output; see *The `pcs` output*) |
-| redeploy or rerun the pipeline | `cloud/source/<run>/README.md` |
+| redeploy or rerun the pipeline | `cloud/source/<run>/README.md`; as a single Cloud Run job/task: `cloud_single_job/README.md` |
 
 ## What the classifier does
 
